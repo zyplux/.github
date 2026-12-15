@@ -105,6 +105,20 @@ const forwardEvent = async (
   return new Response(undefined, { status: 204 });
 };
 
+const RequestFailureSchema = z.object({
+  response: z
+    .object({
+      headers: z.object({
+        'x-github-request-id': z
+          .string()
+          .regex(/^[\da-f:]+$/iu)
+          .optional(),
+      }),
+    })
+    .optional(),
+  status: z.int(),
+});
+
 const worker = {
   fetch: async (request: Request, env) => {
     const pathname = new URL(request.url).pathname;
@@ -115,12 +129,14 @@ const worker = {
     try {
       return await forwardEvent(request, env);
     } catch (error) {
-      console.error(
-        JSON.stringify({
-          delivery: request.headers.get('x-github-delivery'),
-          error: error instanceof Error ? error.message : String(error),
-        }),
-      );
+      const failure = RequestFailureSchema.safeParse(error).data;
+      console.error({
+        delivery: request.headers.get('x-github-delivery'),
+        githubRequestId: failure?.response?.headers['x-github-request-id'],
+        message: 'GitHub event dispatch failed',
+        status: failure?.status,
+        validationIssues: error instanceof z.ZodError ? error.issues.map(issue => issue.code) : undefined,
+      });
       return new Response('GitHub event dispatch failed', { status: 502 });
     }
   },

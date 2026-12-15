@@ -1,4 +1,4 @@
-# 2. [Bot reviews](test_2_bot-reviews.py)
+# 2. [Bot reviews](2_bot_reviews_test.py)
 
 ## 2.1 bot reviews
 

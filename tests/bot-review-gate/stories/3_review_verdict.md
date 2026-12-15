@@ -1,4 +1,4 @@
-# 3. [Review verdict](test_3_review-verdict.py)
+# 3. [Review verdict](3_review_verdict_test.py)
 
 ## 3.1 review verdict
 
