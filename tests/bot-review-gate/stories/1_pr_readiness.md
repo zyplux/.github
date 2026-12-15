@@ -1,4 +1,4 @@
-# 1. [Pr readiness](test_1_pr-readiness.py)
+# 1. [Pr readiness](1_pr_readiness_test.py)
 
 ## 1.1 pr readiness
 

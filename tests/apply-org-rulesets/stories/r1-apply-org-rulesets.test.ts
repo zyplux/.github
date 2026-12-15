@@ -1,7 +1,7 @@
 import { describe, expect, test } from './stories.ts';
 
-describe('1.1 discovering ruleset files', () => {
-  test('1.1.1 applies every json file in name order', async ({ logs, org, rulesets }) => {
+describe('r1.1 discovering ruleset files', () => {
+  test('r1.1.1 applies every json file in name order', async ({ logs, org, rulesets }) => {
     await org.setLiveRulesets([]);
     await rulesets.writeRuleset('branch-baseline.json', 'beta');
     await rulesets.writeRuleset('admin-lockdown.json', 'alpha');
@@ -11,7 +11,7 @@ describe('1.1 discovering ruleset files', () => {
     expect(logs.mock.calls.flat()).toEqual(["created org ruleset 'alpha'", "created org ruleset 'beta'"]);
   });
 
-  test('1.1.2 ignores files that are not json', async ({ org, rulesets }) => {
+  test('r1.1.2 ignores files that are not json', async ({ org, rulesets }) => {
     await org.setLiveRulesets([]);
     await rulesets.write('README.md', 'not a ruleset');
     await rulesets.writeRuleset('baseline.json', 'alpha');
@@ -22,8 +22,8 @@ describe('1.1 discovering ruleset files', () => {
   });
 });
 
-describe('1.2 upserting each ruleset against the live org', () => {
-  test('1.2.1 creates a ruleset the org does not have yet', async ({ logs, org, rulesets }) => {
+describe('r1.2 upserting each ruleset against the live org', () => {
+  test('r1.2.1 creates a ruleset the org does not have yet', async ({ logs, org, rulesets }) => {
     await org.setLiveRulesets([{ id: 7, name: 'beta' }]);
     await rulesets.writeRuleset('baseline.json', 'alpha');
 
@@ -33,7 +33,7 @@ describe('1.2 upserting each ruleset against the live org', () => {
     expect(logs.mock.calls.flat()).toEqual(["created org ruleset 'alpha'"]);
   });
 
-  test('1.2.2 updates an existing ruleset from a later API page through its live id', async ({
+  test('r1.2.2 updates an existing ruleset from a later API page through its live id', async ({
     logs,
     org,
     rulesets,
@@ -50,7 +50,7 @@ describe('1.2 upserting each ruleset against the live org', () => {
     expect(logs.mock.calls.flat()).toEqual(["updated org ruleset 'alpha' (#42)"]);
   });
 
-  test('1.2.3 matches live rulesets by declared name not by file name', async ({ logs, org, rulesets }) => {
+  test('r1.2.3 matches live rulesets by declared name not by file name', async ({ logs, org, rulesets }) => {
     await org.setLiveRulesets([{ id: 9, name: 'alpha' }]);
     await rulesets.writeRuleset('some-other-file-name.json', 'alpha');
 
