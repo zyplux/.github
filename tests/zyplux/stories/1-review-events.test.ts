@@ -1,3 +1,5 @@
+import { vi } from 'vitest';
+
 import { describe, expect, test } from './stories.ts';
 
 describe('1.1 authenticating webhook deliveries', () => {
@@ -117,11 +119,24 @@ describe('1.2 refreshing the aggregate review gate', () => {
   });
 
   test('1.2.7 exposes dispatch failures for investigation', async ({ github, webhook }) => {
-    github.mockResolvedValue(new Response('Unavailable', { status: 503 }));
+    using errors = vi.spyOn(console, 'error');
+    github.mockResolvedValue(
+      new Response('private upstream details', { headers: { 'x-github-request-id': 'ABC:123' }, status: 503 }),
+    );
 
     await expect(webhook.send('pull_request_review_thread', { pull_request: { number: 62 } })).resolves.toMatchObject({
       status: 502,
     });
+    expect(errors.mock.calls).toEqual([
+      [
+        {
+          delivery: 'delivery-id',
+          githubRequestId: 'ABC:123',
+          message: 'GitHub event dispatch failed',
+          status: 503,
+        },
+      ],
+    ]);
   });
 
   test.for(['edited', 'deleted'])(
