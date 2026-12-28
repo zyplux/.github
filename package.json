@@ -19,12 +19,14 @@
     "knip": "knip",
     "format": "prettier --write --cache --log-level warn .",
     "typecheck": "tsc -b --force",
+    "lint:workflows": "actionlint -shellcheck 'uv run --no-sync shellcheck' -pyflakes 'uv run --no-sync pyflakes'",
     "lint": "eslint . --cache",
     "lint:fix": "pnpm run lint --fix",
     "test": "vitest run --passWithNoTests",
     "cz": "node scripts/run-cz.ts"
   },
   "devDependencies": {
+    "@kjanat/actionlint": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-istanbul": "catalog:",
     "@zyplux/cz": "catalog:",
