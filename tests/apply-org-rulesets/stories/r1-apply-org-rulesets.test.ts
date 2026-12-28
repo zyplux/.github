@@ -1,3 +1,4 @@
+// @story
 import { describe, expect, test } from './stories.ts';
 
 describe('r1.1 discovering ruleset files', () => {
@@ -57,5 +58,16 @@ describe('r1.2 upserting each ruleset against the live org', () => {
     await rulesets.apply();
 
     expect(logs.mock.calls.flat()).toEqual(["updated org ruleset 'alpha' (#9)"]);
+  });
+});
+
+describe('r1.3 reporting invalid rulesets', () => {
+  test('r1.3.1 the command fails when the first ruleset contains invalid JSON', async ({ org, rulesets }) => {
+    await org.setLiveRulesets([]);
+    await rulesets.write('broken.json', '{');
+    const { errors, exitCode } = await rulesets.runCli();
+    expect(exitCode).toBe(1);
+    expect(errors).toEqual([expect.stringMatching(/^error: .+/u)]);
+    expect(await org.upsertCommands()).toEqual([]);
   });
 });

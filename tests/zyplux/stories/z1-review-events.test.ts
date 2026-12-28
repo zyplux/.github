@@ -1,3 +1,4 @@
+// @story
 import { vi } from 'vitest';
 
 import { describe, expect, test } from './stories.ts';

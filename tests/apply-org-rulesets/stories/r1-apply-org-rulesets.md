@@ -13,3 +13,11 @@
 ### r1.2.2 updates an existing ruleset from a later API page through its live id
 
 ### r1.2.3 matches live rulesets by declared name not by file name
+
+## r1.3 reporting invalid rulesets
+
+### r1.3.1 the command fails when the first ruleset contains invalid JSON
+
+**Feature** — A malformed ruleset must make the automation report a failed run so maintainers can correct it.
+
+**Test** — Run the command against one malformed file and a simulated GitHub CLI. Check for an error, exit code 1 and no write requests.

@@ -15,5 +15,8 @@ __pycache__/
 .rumdl_cache/
 .coverage
 
+# Agent skills
+/.agents/skills/
+
 # OS
 .DS_Store
