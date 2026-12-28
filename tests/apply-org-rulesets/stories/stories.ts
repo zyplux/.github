@@ -10,7 +10,7 @@ export const test = base
   .extend('directory', async () => {
     const directory = await mkdtemp(path.join(tmpdir(), 'org-rulesets-'));
     onTestFinished(() => rm(directory, { force: true, recursive: true }));
-    await mkdir(path.join(directory, 'config'));
+    await mkdir(path.join(directory, 'rulesets'));
     await mkdir(path.join(directory, 'bin'));
     const gh = path.join(directory, 'bin', 'gh');
     await copyFile(new URL('../doubles/gh', import.meta.url), gh);
@@ -42,10 +42,24 @@ export const test = base
     };
   })
   .extend('rulesets', ({ directory }) => ({
-    apply: () => applyOrgRulesets(path.join(directory, 'config')),
-    write: (file: string, content: string) => writeFile(path.join(directory, 'config', file), content),
+    apply: () => applyOrgRulesets(path.join(directory, 'rulesets')),
+    runCli: async () => {
+      const cwd = process.cwd();
+      const exitCode = process.exitCode;
+      const errors = vi.spyOn(console, 'error').mockReturnValue(undefined);
+      try {
+        process.chdir(directory);
+        await import('../../../apps/apply-org-rulesets/src/cli.ts');
+        return { errors: errors.mock.calls.flat(), exitCode: process.exitCode };
+      } finally {
+        process.chdir(cwd);
+        process.exitCode = exitCode;
+        errors.mockRestore();
+      }
+    },
+    write: (file: string, content: string) => writeFile(path.join(directory, 'rulesets', file), content),
     writeRuleset: (file: string, name: string) =>
-      writeFile(path.join(directory, 'config', file), JSON.stringify({ name })),
+      writeFile(path.join(directory, 'rulesets', file), JSON.stringify({ name })),
   }));
 
 export { describe, expect } from 'vitest';

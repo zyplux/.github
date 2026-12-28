@@ -1,11 +1,11 @@
+import { loadCoverageFiles } from '@zyplux/cz/coverage-files';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
     coverage: {
       enabled: true,
-      exclude: ['apps/apply-org-rulesets/src/cli.ts'],
-      include: ['apps/*/src/**/*.ts'],
+      include: await loadCoverageFiles(import.meta.dirname),
       provider: 'istanbul',
       thresholds: {
         branches: 90,
